@@ -1,138 +1,55 @@
-# ♟️ Chess Viewer Wiki
+# ChessVision Wiki
 
-Welcome to the **Chess Viewer Wiki**. This documentation explains how to use the Chess Diagram Generator, its features, and technical details.
+This wiki documents the **v5.5.3 stable release** of ChessVision. It reflects the state of the `master` branch only. Forward-looking development happens on `develop`; that work is intentionally not described here and will be incorporated when it ships.
 
----
+## Pages
 
-## 📌 Overview
+- **[Setup](Setup)** — Prerequisites, installation, development workflow, and production build.
+- **[Features](Features)** — The complete stable feature set on `master`, inventoried from source.
+- **[Maintenance](Maintenance)** — How to report bugs, request features, and contribute.
 
-Chess Viewer is a professional chess diagram generator designed for players, coaches, content creators, and developers. It allows you to visualize chess positions using **FEN notation**, customize the board and pieces, and export ultra-high-resolution images suitable for web and print.
+## Project Overview
 
-**Key goals:**
+ChessVision is a browser-based chess diagram generator. It renders chess positions from FEN notation and produces high-resolution, print-ready image exports. The application is entirely client-side: there is no server, no account requirement, and no remote persistence on the stable line.
 
-* Accurate chess position rendering
-* Advanced customization
-* Ultra-HD export quality
-* Clean and modern UI
+The product serves players, coaches, content creators, and developers who need accurate and reproducible board renderings.
 
----
+## Architecture Summary
 
-## ♞ FEN Notation Support
+ChessVision v5.5.3 is a single-page React application built with Vite. The architecture is organized along the following lines:
 
-The application fully supports **Forsyth–Edwards Notation (FEN)**.
+### Application Layer
 
-### Example FEN
+- **React 19** with `react-router-dom` 7 for client-side routing.
+- All eight top-level routes are split with `React.lazy` and wrapped in `Suspense`.
+- Route transitions are animated with `framer-motion` (`AnimatePresence`).
 
-```
-rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-```
+### Domain Layer
 
-### Supported fields
+- FEN parsing and validation live in `src/utils/fenParser.ts` and `src/utils/validation.js`. Input length is hard-capped at `MAX_FEN_LENGTH = 93`.
+- The interactive board editor is built on `react-dnd` with both the HTML5 and Touch backends, so drag-and-drop works on desktop and touch devices.
+- Board rendering goes through `src/utils/canvasRenderer.js`, which targets an off-screen `HTMLCanvasElement`.
 
-* Piece placement
-* Active color
-* Castling availability
-* En passant target square
+### Export Pipeline
 
-Invalid FEN strings are automatically detected and rejected.
+- PNG and JPEG export run through `canvasExporter.js`, with physical-dimension targeting (centimeters to pixels) computed in `imageOptimizer.js`.
+- Large canvases are produced through chunked main-thread rendering in `advancedExport.js`.
+- SVG export is handled by `svgExporter.js`.
+- Batch export from the Advanced FEN page is assembled into a ZIP through `archiveManager.js`.
+- A shared cancel / pause / resume state machine governs every long-running export.
 
----
+### State Layer
 
-## 🎨 Board & Piece Customization
+- Three React contexts: `FENBatchContext`, `LayoutContext`, `ThemeSettingsContext`.
+- Persistence is `localStorage` only. All untrusted-string reads go through `safeJSONParse` in `src/utils/validation.js`.
+- The FEN history persists through `useFENHistory` with a 300 ms debounce on writes.
 
-### Board Themes
+### Tooling
 
-* 12+ preset themes (Brown, Blue, Green, Wood, etc.)
-* Fully customizable light and dark square colors
-* Supports HEX / RGB / HSL color formats
+- pnpm 10 workspace (`packageManager: pnpm@10.33.0`).
+- Vite 8, Tailwind 4, TypeScript 6 (the codebase is predominantly `.jsx` / `.js`; TypeScript coverage is partial in v5.x).
+- ESLint 9 with React, React Hooks, and React Refresh plugins. CI enforces `--max-warnings=0` for production.
+- Prettier, Husky, `lint-staged`, commitlint, and Conventional Commits.
+- `semantic-release` is configured against the `master` branch.
 
-### Piece Styles
-
-* 20+ professional piece sets
-* Inspired by popular chess platforms
-* High-contrast styles for print and digital use
-
----
-
-## 🧭 Board Controls
-
-* **Flip board** – view from Black’s perspective
-* **Coordinates toggle** – show/hide files (a–h) and ranks (1–8)
-* **Reset board** – return to default position
-
----
-
-## 🖼️ Ultra-HD Export
-
-Chess Viewer supports extremely high-quality exports using HTML5 Canvas.
-
-### Export formats
-
-* PNG
-* JPEG
-
-### Export quality
-
-* 4× to 32× scale
-* Maximum resolution: **12,800 × 12,800 px**
-* Optimized compression for large images
-
-### Use cases
-
-* Chess books & PDFs
-* Thumbnails & blog posts
-* Social media diagrams
-* Printable study material
-
----
-
-## 📋 Preset Positions
-
-The app includes a set of famous and commonly used chess positions:
-
-* Starting position
-* Classical openings
-* Study and training positions
-
-These presets help you get started quickly.
-
----
-
-## 🛠️ Tech Stack
-
-* **React** – UI and state management
-* **Tailwind CSS** – styling system
-* **HTML5 Canvas** – board rendering and export
-* **JavaScript (ES6+)** – core logic
-
----
-
-## 🚀 Roadmap
-
-Planned features for future versions:
-
-* PGN import support
-* Move navigation
-* Annotation tools (arrows, circles)
-* SVG export
-* Mobile UI optimizations
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**.
-You are free to use, modify, and distribute the software with attribution.
-
----
-
-## 🌐 Links
-
-* **Live Demo:** [https://chess-viewer-site.vercel.app/](https://chess-viewer-site.vercel.app)
-* **GitHub Repository:** [https://github.com/BilgeGates/chess_viewer](https://github.com/BilgeGates/chess_viewer)
-
----
-
-If you have suggestions or find issues, please use the **Issues** section on GitHub.
-
-Happy analyzing ♟️
+For the authoritative source-tree inventory and known limitations, see [`ROADMAP.md`](https://github.com/BilgeGates/chess-vision/blob/master/ROADMAP.md) on `master`.
