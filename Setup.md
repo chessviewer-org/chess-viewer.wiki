@@ -1,48 +1,56 @@
 # Setup
 
-This page describes how to install, run, and build ChessVision against the **v5.5.3 stable release** on the `master` branch.
-
 ## Prerequisites
 
 | Requirement | Version |
-| --- | --- |
-| Node.js | 20.x or later |
-| pnpm | 9.x or later (the lockfile is produced by pnpm 10) |
+|-------------|---------|
+| Node.js | 22 or later |
+| pnpm | 10 or later |
 | Git | Any recent version |
 
-The repository uses pnpm as its package manager. npm and yarn are not supported and will produce a different lockfile than the one checked into `master`.
-
-## Cloning the Stable Branch
+## Installation
 
 ```bash
-git clone https://github.com/BilgeGates/chess-vision.git
+git clone https://github.com/chessvision-org/chess-vision.git
 cd chess-vision
-git checkout master
-```
-
-## Installing Dependencies
-
-```bash
 pnpm install
 ```
 
-The install step also runs `husky install` through the `prepare` script. This wires up the pre-commit and commit-message hooks. If you are checking the repository out in a CI environment, set `HUSKY=0` to skip hook installation.
+The install step runs `husky install` through the `prepare` script, wiring up pre-commit and commit-message hooks. In CI environments, set `HUSKY=0` to skip hook installation.
 
-## Development Server
+## Development
 
 ```bash
 pnpm dev
 ```
 
-Vite serves the application on **port 3000**. Hot module replacement is enabled by default. The dev server is for local use only.
+Vite serves the application on [http://localhost:3000](http://localhost:3000) with hot module replacement.
 
-## Production Build
+## Quality gates
 
 ```bash
-pnpm build
+pnpm validate   # typecheck + lint + format check + tests
 ```
 
-The build emits to `dist/`. esbuild is used as the minifier. Vendor chunks are configured manually in `vite.config.js`:
+All four must pass before opening a pull request. CI runs the same command.
+
+Individual commands:
+
+```bash
+pnpm typecheck      # tsc --noEmit
+pnpm lint           # ESLint --max-warnings=0
+pnpm format:check   # Prettier check
+pnpm test           # node --test
+```
+
+## Production build
+
+```bash
+pnpm build      # Vite build + prerender → dist/
+pnpm preview    # serve dist/ locally
+```
+
+The build runs Vite followed by a Puppeteer-based prerender step. Vendor chunks are split manually:
 
 - `vendor-react`
 - `vendor-icons`
@@ -50,67 +58,43 @@ The build emits to `dist/`. esbuild is used as the minifier. Vendor chunks are c
 - `vendor-dnd`
 - `vendor-virtualization`
 
-Assets below `assetsInlineLimit: 4096` are inlined; larger assets, including the chess piece SVGs, remain HTTP-cacheable.
-
-To preview the production build locally:
+## Docker
 
 ```bash
-pnpm preview
+# Production
+docker compose up --build -d web          # http://localhost:3000
+
+# Development with HMR
+docker compose --profile dev up --build dev   # http://localhost:5173
 ```
 
-## Quality Gates
+## Environment variables
 
-Three commands form the standard pre-merge check:
+Copy `.env.example` to `.env.local` and fill in the values:
 
 ```bash
-pnpm test                 # FEN parser unit tests via node --test
-pnpm lint                 # ESLint with --max-warnings=0 in production
-pnpm format:check         # Prettier check (no writes)
+cp .env.example .env.local
 ```
 
-The test runner uses native `node --test` against `src/utils/fenParser.test.js`. No experimental Node flags are required on the v5.x line.
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `VITE_SUPABASE_URL` | For auth/sync | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | For auth/sync | Supabase anon key |
 
-## Bundle Analysis
+The application runs fully without Supabase — auth and cloud sync features are disabled when these are absent.
+
+## Path aliases
+
+```
+@/*           →  src/*
+@hooks        →  src/shared/hooks
+@app-types    →  src/shared/types
+```
+
+## Bundle analysis
 
 ```bash
 pnpm build:analyze
 ```
 
-This builds with `vite-bundle-visualizer` and opens an interactive bundle treemap. There is no automated bundle-size regression tracking in CI on the v5.x line.
-
-## Repository Layout
-
-```
-chess-vision/
-├── src/
-│   ├── components/
-│   │   ├── board/          # Pure display components
-│   │   ├── features/       # Feature panels (ColorPicker, Export, Fen, History, etc.)
-│   │   ├── interactions/   # Drag-and-drop layer
-│   │   ├── layout/         # Navbar, app shell
-│   │   └── ui/             # Reusable primitives (Button, Modal, Input)
-│   ├── contexts/           # FENBatchContext, LayoutContext, ThemeSettingsContext
-│   ├── hooks/              # useFENHistory, useTheme, useNotifications, ...
-│   ├── pages/              # Lazy-loaded routes
-│   ├── routes/Router.jsx   # Route table with AnimatePresence
-│   ├── utils/              # FEN, canvas, export, validation, logger, ...
-│   ├── constants/          # Static data
-│   └── assets/             # Piece SVGs and static assets
-├── docs/                   # Architecture, CHANGELOG, FAQ, accessibility, etc.
-├── .github/                # Issue templates, workflows, dependabot config
-├── ROADMAP.md              # Faithful v5.5.3 snapshot of master
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
-└── README.md
-```
-
-## Path Aliases
-
-The Vite and TypeScript configurations expose a single alias on the v5.x line:
-
-```
-@/*  →  src/*
-```
-
-Imports inside the source tree should use this alias rather than relative paths that traverse multiple directories.
+Opens an interactive bundle treemap via `vite-bundle-visualizer`.

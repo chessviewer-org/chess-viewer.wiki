@@ -1,55 +1,56 @@
 # ChessVision Wiki
 
-This wiki documents the **v5.5.3 stable release** of ChessVision. It reflects the state of the `master` branch only. Forward-looking development happens on `develop`; that work is intentionally not described here and will be incorporated when it ships.
+Documentation for the current stable release of ChessVision.
 
 ## Pages
 
 - **[Setup](Setup)** — Prerequisites, installation, development workflow, and production build.
-- **[Features](Features)** — The complete stable feature set on `master`, inventoried from source.
+- **[Features](Features)** — The complete feature set, inventoried from source.
 - **[Maintenance](Maintenance)** — How to report bugs, request features, and contribute.
 
-## Project Overview
+## Project overview
 
-ChessVision is a browser-based chess diagram generator. It renders chess positions from FEN notation and produces high-resolution, print-ready image exports. The application is entirely client-side: there is no server, no account requirement, and no remote persistence on the stable line.
+ChessVision is a browser-based chess diagram editor. It renders positions from FEN notation and produces high-resolution, print-ready image exports. The application runs entirely client-side — no server, no account required.
 
-The product serves players, coaches, content creators, and developers who need accurate and reproducible board renderings.
+## Architecture summary
 
-## Architecture Summary
+ChessVision is a single-page React 19 application built with Vite 8.
 
-ChessVision v5.5.3 is a single-page React application built with Vite. The architecture is organized along the following lines:
+### Application layer
 
-### Application Layer
+- React 19 with React Router 7 for client-side routing. All routes are split with `React.lazy` and wrapped in `Suspense`.
+- Route transitions are animated with Framer Motion (`AnimatePresence`).
 
-- **React 19** with `react-router-dom` 7 for client-side routing.
-- All eight top-level routes are split with `React.lazy` and wrapped in `Suspense`.
-- Route transitions are animated with `framer-motion` (`AnimatePresence`).
+### Domain layer
 
-### Domain Layer
+- FEN parsing and validation live in `src/shared/utils/fenParser.ts`. Input is hard-capped at `MAX_FEN_LENGTH = 93`.
+- The interactive board editor is built on `@dnd-kit` with both pointer and touch sensors.
+- Board rendering targets an off-screen `HTMLCanvasElement` via `src/shared/utils/canvasRenderer.ts`.
 
-- FEN parsing and validation live in `src/utils/fenParser.ts` and `src/utils/validation.js`. Input length is hard-capped at `MAX_FEN_LENGTH = 93`.
-- The interactive board editor is built on `react-dnd` with both the HTML5 and Touch backends, so drag-and-drop works on desktop and touch devices.
-- Board rendering goes through `src/utils/canvasRenderer.js`, which targets an off-screen `HTMLCanvasElement`.
+### Export pipeline
 
-### Export Pipeline
-
-- PNG and JPEG export run through `canvasExporter.js`, with physical-dimension targeting (centimeters to pixels) computed in `imageOptimizer.js`.
-- Large canvases are produced through chunked main-thread rendering in `advancedExport.js`.
-- SVG export is handled by `svgExporter.js`.
-- Batch export from the Advanced FEN page is assembled into a ZIP through `archiveManager.js`.
+- PNG and JPEG export run through `canvasExporter.ts`, with physical-dimension targeting (centimeters to pixels) computed in `imageOptimizer.ts`.
+- Heavy raster work runs off the main thread via a Web Worker (`src/shared/workers/`).
+- SVG export is handled by `svgExporter.ts`.
+- Batch export is assembled into a ZIP through `archiveManager.ts`.
 - A shared cancel / pause / resume state machine governs every long-running export.
+- Safari canvas memory is protected by an explicit `canvas.width = 0` disposal after every blob generation.
 
-### State Layer
+### State layer
 
-- Three React contexts: `FENBatchContext`, `LayoutContext`, `ThemeSettingsContext`.
-- Persistence is `localStorage` only. All untrusted-string reads go through `safeJSONParse` in `src/utils/validation.js`.
-- The FEN history persists through `useFENHistory` with a 300 ms debounce on writes.
+- Three React contexts: `FENBatchContext`, `ModalContext`, `ThemeSettingsContext`.
+- Persistence: `localStorage` for local data, Supabase for optional cloud sync.
+- All untrusted-string reads go through `safeJSONParse`.
+
+### Auth layer
+
+- Email/password authentication with TOTP-based two-factor authentication via Supabase.
+- Row-level security: each user can only read and write their own rows.
+- 90-day re-verification gate for sensitive operations.
 
 ### Tooling
 
-- pnpm 10 workspace (`packageManager: pnpm@10.33.0`).
-- Vite 8, Tailwind 4, TypeScript 6 (the codebase is predominantly `.jsx` / `.js`; TypeScript coverage is partial in v5.x).
-- ESLint 9 with React, React Hooks, and React Refresh plugins. CI enforces `--max-warnings=0` for production.
-- Prettier, Husky, `lint-staged`, commitlint, and Conventional Commits.
-- `semantic-release` is configured against the `master` branch.
-
-For the authoritative source-tree inventory and known limitations, see [`ROADMAP.md`](https://github.com/BilgeGates/chess-vision/blob/master/ROADMAP.md) on `master`.
+- pnpm 10, Vite 8, Tailwind 4, TypeScript 6 (strict).
+- ESLint 9, Prettier, Husky, lint-staged, commitlint, Conventional Commits.
+- `semantic-release` configured against the `master` branch.
+- GitHub Actions: CI, CodeQL, semantic-release, label sync, PR labeler.
