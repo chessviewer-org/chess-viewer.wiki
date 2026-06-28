@@ -21,9 +21,10 @@ Use the **Feature Request** issue template. Describe the problem the feature sol
 | Group | Examples |
 |-------|---------|
 | `Bug`, `enhancement`, `security`, `performance` | Issue type |
-| `status: waiting review`, `status: in progress`, `status: blocked` | Workflow state |
+| `status: waiting review`, `status: discussing`, `status: blocked`, `status: on the roadmap` | Workflow state |
 | `scope: mobile`, `scope: a11y`, `scope: breaking` | Affected scope |
-| `area: board`, `area: export`, `area: auth` | Subsystem |
+| `area: board`, `area: export`, `area: auth`, `area: fen` | Subsystem |
+| `good first issue`, `help wanted` | Contribution flags |
 
 ## Contributing
 
@@ -68,6 +69,5 @@ Do not file security vulnerabilities as public issues. See [SECURITY.md](https:/
 - Repository: https://github.com/chessvision-org/chess-vision
 - Issues: https://github.com/chessvision-org/chess-vision/issues
 - Discussions: https://github.com/chessvision-org/chess-vision/discussions
-- Project board: https://github.com/orgs/chessvision-org/projects/1
 - Contributing: https://github.com/chessvision-org/chess-vision/blob/master/CONTRIBUTING.md
 - Security policy: https://github.com/chessvision-org/chess-vision/blob/master/SECURITY.md

@@ -6,7 +6,6 @@
 - FEN input with real-time validation. Input is hard-capped at 93 characters before any parse attempt.
 - Board flip and coordinate label toggle.
 - Border frame toggle.
-- Piece palette for placing pieces directly.
 
 ## Export
 
@@ -22,7 +21,7 @@
 
 ## Board customisation
 
-- 23 piece sets loaded from Lichess CDN.
+- 20 piece sets loaded from Lichess CDN.
 - 20 preset board themes.
 - Custom colour picker with HSV, RGB, and HEX inputs.
 - Up to 48 saved theme presets including user-created ones.
@@ -44,7 +43,8 @@
 
 ## Database search
 
-- Search positions directly from Lichess, ChessDB, PDB, and YACPDB.
+- Search the current position across Lichess, ChessDB, PDB, and YACPDB simultaneously from the board editor.
+- Results link directly to each database's page for the position.
 
 ## Account and cloud sync (optional)
 
@@ -59,12 +59,14 @@
 | Path | Page |
 |------|------|
 | `/` | Board editor |
+| `/export` | Export settings and controls |
 | `/advanced-fen` | Batch FEN editor with playback |
 | `/fen-history` | Position history |
 | `/about` | About and changelog |
 | `/settings` | Board style, accessibility, account, data management |
-| `/support` | Support |
-| `/database-search` | Position database search |
+| `/auth/sign-in` | Sign in |
+| `/auth/sign-up` | Create account |
+| `/auth/forgot-password` | Password reset |
 | `*` | 404 |
 
 ## Browser support

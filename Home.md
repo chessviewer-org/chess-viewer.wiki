@@ -10,7 +10,7 @@ Documentation for the current stable release of ChessVision.
 
 ## Project overview
 
-ChessVision is a browser-based chess diagram editor. It renders positions from FEN notation and produces high-resolution, print-ready image exports. The application runs entirely client-side — no server, no account required.
+ChessVision is a browser-based chess diagram editor. It renders positions from FEN notation and produces high-resolution, print-ready image exports. An optional account enables cloud sync across devices — the app is otherwise fully functional without one.
 
 ## Architecture summary
 

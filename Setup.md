@@ -56,7 +56,7 @@ The build runs Vite followed by a Puppeteer-based prerender step. Vendor chunks 
 - `vendor-icons`
 - `vendor-motion`
 - `vendor-dnd`
-- `vendor-virtualization`
+- `vendor-supabase`
 
 ## Docker
 
